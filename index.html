@@ -339,8 +339,9 @@ function setupMedia(m){
   var v=document.createElement('video');
   v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;v.preload='auto';v.setAttribute('aria-hidden','true');
   v.addEventListener('loadeddata',function(){m.classList.add('has');m._v=v;if(m._vis&&!RM)v.play().catch(function(){})});
-  v.addEventListener('error',function(){v.remove()});
-  v.src=m.getAttribute('data-video');
+  var src=m.getAttribute('data-video'),flat=src.split('/').pop(),retried=false;
+  v.addEventListener('error',function(){if(!retried&&flat!==src){retried=true;v.src=flat}else v.remove()});
+  v.src=src;
   m.insertBefore(v,m.firstChild);
 }
 function buildSteps(){
