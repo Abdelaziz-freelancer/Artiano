@@ -42,7 +42,7 @@ html[dir="rtl"] #bar{transform-origin:100% 50%}
 /* animated orange aurora (hero and contact boxes) */
 .aurora{position:absolute;inset:0;z-index:0;overflow:hidden;background:#09090B;pointer-events:none}
 .aurora i{position:absolute;border-radius:50%;will-change:transform}
-.aurora.paused i{animation-play-state:paused}
+.aurora.paused i,html.introing .aurora i{animation-play-state:paused}
 .aurora i:nth-child(1){width:62%;aspect-ratio:1;left:-14%;bottom:-32%;background:radial-gradient(circle,#FF5C39,transparent 70%);opacity:.8;animation:dr1 9s ease-in-out infinite}
 .aurora i:nth-child(2){width:52%;aspect-ratio:1;right:-12%;top:-28%;background:radial-gradient(circle,#E0481F,transparent 70%);opacity:.75;animation:dr2 11s ease-in-out infinite}
 .aurora i:nth-child(3){width:42%;aspect-ratio:1;left:30%;bottom:-40%;background:radial-gradient(circle,#FF9A3D,transparent 70%);opacity:.5;animation:dr3 13s ease-in-out infinite}
@@ -215,7 +215,7 @@ footer{margin-top:110px;padding-block:24px;border-top:1px solid var(--line);colo
   <svg viewBox="-40 -140 1282 1314"><path class="st" id="ip1" pathLength="1" fill-rule="evenodd"/><path class="fl" id="ip2" fill-rule="evenodd"/><line class="tk" x1="760" y1="-20" x2="860" y2="-105" pathLength="1"/></svg>
   <div class="wd"><span style="--i:0">A</span><span style="--i:1">r</span><span style="--i:2">t</span><span style="--i:3">i</span><span style="--i:4">a</span><span style="--i:5">n</span><span style="--i:6">o</span></div>
 </div></div>
-<script>(function(){var d=document.getElementById('logo-path').getAttribute('d');document.getElementById('ip1').setAttribute('d',d);document.getElementById('ip2').setAttribute('d',d);var i=document.getElementById('intro');if(matchMedia('(prefers-reduced-motion: reduce)').matches){i.className='hidden';return}document.documentElement.style.overflow='hidden';requestAnimationFrame(function(){i.classList.add('go')})})();</script>
+<script>(function(){var d=document.getElementById('logo-path').getAttribute('d');document.getElementById('ip1').setAttribute('d',d);document.getElementById('ip2').setAttribute('d',d);var i=document.getElementById('intro');if(matchMedia('(prefers-reduced-motion: reduce)').matches){i.className='hidden';return}document.documentElement.style.overflow='hidden';document.documentElement.classList.add('introing');window.__introGo=function(){if(window.__ig)return;window.__ig=1;i.classList.add('go')};setTimeout(window.__introGo,1500)})();</script>
 
 <header class="top" id="hdr"><div class="in">
   <a class="brand" href="#top" aria-label="Artiano"><svg viewBox="0 0 1202 1034" aria-hidden="true"><use href="#logo"/></svg><span>Artiano</span></a>
@@ -449,9 +449,10 @@ function scatterC(){
   }
 }
 var SL=null,FA=null;
+var introHold=!matchMedia('(prefers-reduced-motion: reduce)').matches;
 function tickC(){
   requestAnimationFrame(tickC);
-  if(!P.vis)return;
+  if(!P.vis||introHold)return;
   if(!SL||SL.length<P.n){SL=new Uint16Array(P.n);FA=new Uint16Array(P.n)}
   var L=P.L,n=P.n,R=95,R2=R*R,sz=L.w>420?2:1.6,ns=0,nf=0;
   cx.clearRect(0,0,P.w,P.h);P.t+=.02;
@@ -507,7 +508,8 @@ if(!RM&&matchMedia('(hover:hover) and (pointer:fine)').matches){
 /* logo intro: plays on first open and when the logo is clicked, then lands on the first page */
 var intro=$('#intro'),introBusy=false;
 function endIntro(){
-  var de=document.documentElement;de.classList.add('opening');setTimeout(function(){de.classList.remove('opening')},1500);
+  introHold=false;
+  var de=document.documentElement;de.classList.remove('introing');de.classList.add('opening');setTimeout(function(){de.classList.remove('opening')},1500);
   intro.classList.add('out');
   var h=$('#h1');h.classList.remove('in');void h.offsetWidth;setTimeout(function(){h.classList.add('in')},450);
   setTimeout(function(){intro.className='hidden';document.documentElement.style.overflow=''},1050);
@@ -515,7 +517,7 @@ function endIntro(){
 function playIntro(){
   if(RM){scrollTo(0,0);return}
   if(introBusy)return;introBusy=true;
-  intro.className='fade';document.documentElement.style.overflow='hidden';
+  introHold=true;intro.className='fade';document.documentElement.style.overflow='hidden';document.documentElement.classList.add('introing');
   void intro.offsetWidth;intro.classList.remove('fade');intro.style.transition='';
   setTimeout(function(){
     document.documentElement.style.scrollBehavior='auto';scrollTo(0,0);document.documentElement.style.scrollBehavior='';
@@ -523,10 +525,11 @@ function playIntro(){
   },330);
   setTimeout(function(){endIntro();setTimeout(function(){introBusy=false},1100)},330+2500);
 }
-if(!RM){introBusy=true;setTimeout(function(){endIntro();setTimeout(function(){introBusy=false},1100)},2500)}
+
 $('.brand').addEventListener('click',function(e){e.preventDefault();playIntro()});
 
 buildTargets();applyLang('en');layoutC();scatterC();requestAnimationFrame(tickC);onScroll();
+if(!RM){introBusy=true;requestAnimationFrame(function(){requestAnimationFrame(function(){window.__introGo();setTimeout(function(){endIntro();setTimeout(function(){introBusy=false},1100)},2500)})})}
 })();
 </script>
 </body>
