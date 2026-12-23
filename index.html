@@ -51,6 +51,8 @@ html[dir="rtl"] #bar{transform-origin:100% 50%}
 #cur{position:fixed;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border:1.5px solid var(--accent);border-radius:50%;pointer-events:none;z-index:60;opacity:0;transition:width .25s,height .25s,margin .25s,background .25s,opacity .3s;will-change:transform}
 #cur.on{opacity:.9}
 #cur.big{width:64px;height:64px;margin:-32px 0 0 -32px;background:color-mix(in srgb,var(--accent) 18%,transparent)}
+:root[data-theme="light"] header.top,:root[data-theme="light"] .card{--bg:#0D0E12;--surface:#16181D;--text:#F5F2EB;--muted:#A9A7A0;--line:#2A2D35;--accent:#FF5C39;--on-accent:#0D0E12}
+header.top,.card{color:var(--text)}
 header.top{position:sticky;top:12px;z-index:40;max-width:1240px;margin:12px auto 0;border:1px solid var(--line);border-radius:999px;
   background:color-mix(in srgb,var(--bg) 94%,transparent);padding-inline:12px 12px;transition:transform .4s cubic-bezier(.2,.7,.1,1)}
 header.top.hide{transform:translateY(calc(-100% - 24px))}
